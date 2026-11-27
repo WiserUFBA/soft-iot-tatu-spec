@@ -9,6 +9,8 @@ This taxonomy serves as a reference vocabulary for TATU implementations, data mo
 ## Environmental Sensors
 
 - `temperatureSensor`
+- `ambientTemperatureSensor` *(ambient temperature reported by an infrared thermometer)*
+- `objectTemperatureSensor` *(non-contact surface temperature from an infrared thermometer)*
 - `humiditySensor`
 - `pressureSensor`
 - `lightSensor`
@@ -24,6 +26,7 @@ This taxonomy serves as a reference vocabulary for TATU implementations, data mo
 - `methaneSensor`
 - `smokeSensor`
 - `airQualitySensor`
+- `gasSensor` *(broad-spectrum combustible gas and smoke, e.g. MQ-2)*
 - `ozoneSensor`
 - `vocSensor` *(Volatile Organic Compounds)*
 - `noxSensor` *(Nitrogen Oxides)*
@@ -43,6 +46,7 @@ This taxonomy serves as a reference vocabulary for TATU implementations, data mo
 ## Audio and Imaging Sensors
 
 - `soundSensor`
+- `loudnessSensor` *(sound intensity level)*
 - `microphoneSensor`
 - `cameraSensor`
 - `thermalCameraSensor`
