@@ -6,20 +6,21 @@ This repository is the single source of truth for the protocol. All implementati
 
 ## Contents
 
-- [PROTOCOL.md](PROTOCOL.md) — full protocol specification (v1.1)
+- [PROTOCOL.md](PROTOCOL.md) — full protocol specification (v1.2)
 - [SENSOR-NAMING.md](SENSOR-NAMING.md) — camelCase sensor naming convention and taxonomy
 - [CHANGELOG.md](CHANGELOG.md) — version history
 
 ## Current version
 
-**v1.1** — stable.
+**v1.2** — stable.
 
 ## Implementations
 
-| Platform | Repository |
-|---|---|
-| MicroPython (ESP8266, Raspberry Pi Pico W) | [soft-iot-tatu-upython](https://github.com/WiserUFBA/soft-iot-tatu-upython) |
-| CPython (Raspberry Pi, Linux SBC) | [soft-iot-tatu-python](https://github.com/WiserUFBA/soft-iot-tatu-python) |
+| Platform | Version | Repository |
+|---|---|---|
+| CPython (Raspberry Pi, Linux SBC) | v1.2 | [soft-iot-tatu-python](https://github.com/WiserUFBA/soft-iot-tatu-python) |
+| MicroPython (Raspberry Pi Pico W) | v1.2 | [soft-iot-tatu-upython](https://github.com/WiserUFBA/soft-iot-tatu-upython) |
+| MicroPython (ESP8266) | v1.1 | [soft-iot-tatu-upython](https://github.com/WiserUFBA/soft-iot-tatu-upython) |
 
 ## Contributing
 

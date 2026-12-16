@@ -6,6 +6,23 @@ Format: `[vMAJOR.MINOR] — YYYY-MM-DD`
 
 ---
 
+## [v1.2] — 2026-12-16
+
+Defines what v1.1 left open and the implementations did in different ways. Requests for a sensor by its name do not change.
+
+### Added
+
+- **Requests for the whole device**: in GET, FLOW and EVENT, `sensor` with the device name or absent. An EVENT of the whole device publishes only the sensors that changed.
+- **Read errors**: what each method publishes when a sensor fails. A GET of the whole device returns the sensors that were read, and one error for each of the others.
+- **Optional configuration key**: `actuator`, in the items of `sensors`.
+
+### Changed
+
+- **POST**: the document now states that the device name, or no `sensor`, produces `SENSOR_NOT_FOUND`.
+- **defaultFlows**: an EVENT item no longer needs to name a sensor.
+
+---
+
 ## [v1.1] — 2026-12-16
 
 Documents what the implementations already do. Methods, responses and errors do not change.

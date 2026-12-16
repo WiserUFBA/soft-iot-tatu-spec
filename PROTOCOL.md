@@ -1,6 +1,6 @@
 # TATU Protocol Specification
 
-**Version:** 1.1  
+**Version:** 1.2  
 **Status:** Stable
 
 ---
@@ -87,6 +87,39 @@ Fields vary by method — see per-method sections below.
 
 The `time` field in the header is present only for FLOW and EVENT. GET and POST use a simplified header (see per-method sections).
 
+### Requests for the whole device
+
+*Defined in v1.2.*
+
+In GET, FLOW and EVENT, `sensor` with the device name, or absent, covers the whole device: one request for all its sensors. In the response, `sensor` in the header is the device name, and `payload.sensors` has one entry per sensor.
+
+In the device configuration, an item of `sensors` may carry the optional key `actuator`:
+
+```json
+"sensors": [
+  {"type": "float", "name": "temperatureSensor"},
+  {"type": "bool", "name": "ledActuator", "actuator": true}
+]
+```
+
+- An item with `"actuator": true` is left out of the requests for the whole device. It only answers to its own name.
+- Without the key, a request for the whole device also calls the actuator function, with no value.
+- If no sensor is left to read, the request produces a `SENSOR_NOT_FOUND` error.
+- POST never covers the whole device: with the device name, or without `sensor`, it produces a `SENSOR_NOT_FOUND` error.
+- To stop a task of the whole device, send STOP with the device name in `sensor`.
+
+### Read errors
+
+*Defined in v1.2.*
+
+An exception in a sensor function produces a `SENSOR_READ_ERROR`, with the sensor name at the start of `message`. It never ends a FLOW or EVENT task.
+
+| Method | Errors | Data |
+|---|---|---|
+| GET | one per failing sensor | The response carries the sensors that were read. If none was read, there is no response |
+| FLOW | one per failing sensor per window | The sample is discarded. A sensor with no sample in the window has an empty array |
+| EVENT | one per failing sensor, until its next successful read | The sample is discarded, and the sensor keeps its last value. If its first read failed, the first successful read counts as a change |
+
 ---
 
 ## Methods
@@ -100,7 +133,7 @@ Reads the current value of one sensor (or all sensors on the device) and returns
 {"method": "GET", "sensor": "temperatureSensor"}
 ```
 
-- `sensor`: sensor function name. Use the device name to read **all** sensors at once.
+- `sensor`: sensor function name. With the device name, or absent, reads [all sensors](#requests-for-the-whole-device) at once.
 
 **Response:**
 ```json
@@ -128,7 +161,7 @@ Collects sensor values every `collect` seconds and publishes accumulated batches
 {"method": "FLOW", "sensor": "temperatureSensor", "time": {"collect": 5, "publish": 30}}
 ```
 
-- `sensor`: sensor name or device name (all sensors).
+- `sensor`: sensor name. With the device name, or absent, covers [all sensors](#requests-for-the-whole-device).
 - `time.collect`: collection interval in seconds.
 - `time.publish`: publish interval in seconds. Defaults to `collect` if omitted.
 
@@ -175,6 +208,15 @@ Publishes a single-value response as soon as any change is detected.
 
 **Response on each subsequent change** (same header format, updated value).
 
+`sensor` follows the same rule as in FLOW: with the device name, or absent, it covers [all sensors](#requests-for-the-whole-device). The initial response then carries every sensor that was read, and each subsequent response carries **only the sensors that changed**:
+
+```json
+{
+  "header": {"method": "EVENT", "device": "esp8266-01", "sensor": "esp8266-01", "time": {"collect": 1, "publish": 0}},
+  "payload": {"sensors": [{"lightSensor": [901]}]}
+}
+```
+
 #### Windowed mode (`publish` > 0)
 
 Buffers only the values that changed within the window and publishes them as a batch every `publish` seconds. If no change occurred in the window, the publish is skipped.
@@ -191,6 +233,8 @@ Buffers only the values that changed within the window and publishes them as a b
   "payload": {"sensors": [{"lightSensor": [842, 901, 876]}]}
 }
 ```
+
+For the whole device, each response carries only the sensors that changed in the window, each one with its own changes.
 
 **Comparison with FLOW:**
 
@@ -365,7 +409,7 @@ A device may start FLOW and EVENT tasks by itself, without waiting for a request
 
 - The tasks start once, after the first successful connection since TATU started. Reconnections do not restart or duplicate them.
 - Only FLOW and EVENT are accepted. Items with another method are ignored.
-- A FLOW item without `sensor` covers the whole device, as if `sensor` were the device name. An EVENT item must name a sensor.
+- An item without `sensor` covers the [whole device](#requests-for-the-whole-device).
 - Validation is the same as for a request: an invalid item produces the usual error on the error topic, and the other items still start.
 - Responses are identical to those of a requested task. The consumer cannot tell them apart, and does not need to.
 - The [task identity](#concurrency-and-task-identity) is also the same: a request for the same method and sensor replaces the default task, and STOP ends it. Both last until TATU starts again.
@@ -383,7 +427,7 @@ Errors are published to the `/ERR` topic as JSON:
 
 | Code | Produced by | Cause |
 |---|---|---|
-| `SENSOR_NOT_FOUND` | GET, FLOW, EVENT, POST | Sensor name not registered on this device |
+| `SENSOR_NOT_FOUND` | GET, FLOW, EVENT, POST | Sensor name not registered on this device; POST without `sensor` or with the device name |
 | `INVALID_PARAMS` | FLOW, EVENT, STOP | Missing or out-of-range `time` fields; STOP without `sensor` |
 | `UNKNOWN_METHOD` | any | Unrecognised `method` value |
 | `STOP_NOT_FOUND` | STOP | Target task is not currently running |
@@ -397,7 +441,8 @@ The `message` field is optional and carries implementation-specific detail. Cons
 
 | Rule | Methods | Error |
 |---|---|---|
-| `sensor` field must match a registered sensor | GET, FLOW, EVENT, POST | `SENSOR_NOT_FOUND` |
+| `sensor` field, if present, must match a registered sensor or the device name | GET, FLOW, EVENT | `SENSOR_NOT_FOUND` |
+| `sensor` field is required and must match a registered actuator or sensor | POST | `SENSOR_NOT_FOUND` |
 | `time.collect` must be a positive integer | FLOW, EVENT | `INVALID_PARAMS` |
 | `time.publish` must be ≥ `time.collect` | FLOW, EVENT (windowed) | `INVALID_PARAMS` |
 | `sensor` field is required | STOP | `INVALID_PARAMS` |
@@ -425,15 +470,25 @@ All intervals are in seconds. Implementations must use drift-free deadline advan
 
 ## Protocol versioning
 
-This document describes **v1.1**, which adds presence, health and default flows to v1.0. The methods, the responses and the errors are the same, so a v1.0 consumer works with a v1.1 device.
+This document describes **v1.2**. Each version keeps what the previous one defined:
 
-To conform to v1.1, an implementation must support:
-
-| Feature | Requirement |
+| Version | What it adds |
 |---|---|
-| Methods, responses and errors of v1.0 | required |
-| HEARTBEAT with Last Will | required |
-| `defaultFlows` | required |
-| HEALTH | recommended |
+| v1.0 | methods, responses and errors |
+| v1.1 | presence, health and default flows |
+| v1.2 | rules for what v1.1 left open: requests for the whole device and read errors |
+
+To conform to v1.2, an implementation must support:
+
+| Feature | Since | Requirement |
+|---|---|---|
+| Methods, responses and errors | v1.0 | required |
+| HEARTBEAT with Last Will | v1.1 | required |
+| `defaultFlows` | v1.1 | required |
+| HEALTH | v1.1 | recommended |
+| Requests for the whole device, with the `actuator` key | v1.2 | required |
+| Read errors | v1.2 | required |
+
+An implementation that stays in an earlier version must say so in its documentation, with the rules that it does not follow.
 
 Future versions increment the minor version for backwards-compatible additions and the major version for breaking changes. Breaking changes require coordinated updates across all implementations.
