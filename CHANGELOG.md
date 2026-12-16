@@ -6,6 +6,24 @@ Format: `[vMAJOR.MINOR] — YYYY-MM-DD`
 
 ---
 
+## [v1.1] — 2026-12-16
+
+Documents what the implementations already do. Methods, responses and errors do not change.
+
+### Added
+
+- **HEARTBEAT**: presence of the device on a retained topic, with an MQTT Last Will.
+- **HEALTH**: condition of the device on a retained topic, with common fields for microcontrollers and single-board computers.
+- **defaultFlows**: FLOW and EVENT tasks that the device starts by itself.
+- **Optional configuration keys**: `topicHeartbeat` and `topicHealth`.
+- **Conformance table**: what an implementation must support.
+
+### Changed
+
+- **Transport**: the topic table now states QoS and retention. Requests, responses and errors stay at QoS 0, not retained.
+
+---
+
 ## [v1.0] — 2026-09-15
 
 First stable release. Consolidates behaviour validated across the MicroPython (ESP8266) and CPython (Raspberry Pi) implementations.
