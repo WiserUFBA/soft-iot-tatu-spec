@@ -176,7 +176,7 @@ Collects sensor values every `collect` seconds and publishes accumulated batches
 }
 ```
 
-All values collected in the window are published, even if repeated. The array length equals the number of successful collections in the window.
+All values collected in the window are published, even if repeated. The array length equals the number of successful collections in the window, up to the [buffer limit](#buffer-limits) of the implementation, if it has one.
 
 ---
 
@@ -458,7 +458,14 @@ Each (method, device, sensor) triple identifies one task. Sending a new FLOW or 
 
 ## Buffer limits
 
-Implementations may impose a maximum buffer size for FLOW and EVENT windowed mode. Values collected beyond the limit are dropped (drop-newest policy). The recommended limit is 30 samples per sensor per window.
+The limit belongs to each implementation: one that runs on a device with little memory may impose a maximum number of samples per sensor per window in FLOW and EVENT (windowed), and one with enough memory does not need to. An implementation must document its limit, or that it has none.
+
+Where there is a limit:
+
+- The recommended value is 30 samples per sensor per window.
+- Values collected beyond the limit are dropped (drop-newest policy), and the message does not say that this happened.
+
+To receive every sample from any implementation that follows the recommended limit, keep `time.publish` at or below 30 times `time.collect`.
 
 ---
 

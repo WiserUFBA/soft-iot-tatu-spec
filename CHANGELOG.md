@@ -21,6 +21,10 @@ Defines what v1.1 left open and the implementations did in different ways. Reque
 - **POST**: the document now states that the device name, or no `sensor`, produces `SENSOR_NOT_FOUND`.
 - **defaultFlows**: an EVENT item no longer needs to name a sensor.
 
+### Clarified
+
+- **Buffer limits**: the limit of samples per window belongs to each implementation, which documents it or states that it has none.
+
 ---
 
 ## [v1.1] — 2026-12-16
