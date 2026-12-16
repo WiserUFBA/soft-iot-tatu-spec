@@ -18,7 +18,7 @@ This repository is the single source of truth for the protocol. All implementati
 
 | Platform | Repository |
 |---|---|
-| MicroPython (ESP8266) | [soft-iot-tatu-upython](https://github.com/WiserUFBA/soft-iot-tatu-upython) |
+| MicroPython (ESP8266, Raspberry Pi Pico W) | [soft-iot-tatu-upython](https://github.com/WiserUFBA/soft-iot-tatu-upython) |
 | CPython (Raspberry Pi, Linux SBC) | [soft-iot-tatu-python](https://github.com/WiserUFBA/soft-iot-tatu-python) |
 
 ## Contributing
