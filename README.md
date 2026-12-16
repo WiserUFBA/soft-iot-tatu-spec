@@ -6,13 +6,13 @@ This repository is the single source of truth for the protocol. All implementati
 
 ## Contents
 
-- [PROTOCOL.md](PROTOCOL.md) — full protocol specification (v1.0)
+- [PROTOCOL.md](PROTOCOL.md) — full protocol specification (v1.1)
 - [SENSOR-NAMING.md](SENSOR-NAMING.md) — camelCase sensor naming convention and taxonomy
 - [CHANGELOG.md](CHANGELOG.md) — version history
 
 ## Current version
 
-**v1.0** — stable.
+**v1.1** — stable.
 
 ## Implementations
 
