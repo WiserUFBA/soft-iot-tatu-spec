@@ -24,6 +24,7 @@ Defines what v1.1 left open and the implementations did in different ways. Reque
 ### Clarified
 
 - **Buffer limits**: the limit of samples per window belongs to each implementation, which documents it or states that it has none.
+- **Time values** (2026-12-17): `time.publish` follows the rule of `time.collect`: whole seconds, or `INVALID_PARAMS`. Implementations do not truncate or convert the value. The maximum period belongs to each implementation, which documents it or states that it has none.
 
 ---
 

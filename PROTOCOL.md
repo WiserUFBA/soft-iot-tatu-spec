@@ -152,9 +152,9 @@ Each sensor value is wrapped in a single-element array for consistency with FLOW
 Collects sensor values every `collect` seconds and publishes accumulated batches every `publish` seconds. Runs until a STOP command is received.
 
 **Constraints:**
-- `collect` must be a positive integer (seconds).
+- `collect` and `publish` must be [whole seconds](#time-values), greater than 0.
 - `publish` must be ≥ `collect`.
-- Violating either constraint produces an `INVALID_PARAMS` error and the task is not created.
+- Violating any constraint produces an `INVALID_PARAMS` error and the task is not created.
 
 **Request:**
 ```json
@@ -185,9 +185,9 @@ All values collected in the window are published, even if repeated. The array le
 Polls the sensor every `collect` seconds and publishes only when the value changes. The current value is published immediately on creation as a reference baseline for the consumer.
 
 **Constraints:**
-- `collect` must be a positive integer (seconds).
-- `publish` (if provided) must be ≥ `collect`.
-- Violating either constraint produces an `INVALID_PARAMS` error and the task is not created.
+- `collect` must be [whole seconds](#time-values), greater than 0.
+- `publish` (if provided) must be whole seconds: `0`, or ≥ `collect`.
+- Violating any constraint produces an `INVALID_PARAMS` error and the task is not created.
 
 #### Immediate mode (`publish` omitted or `0`)
 
@@ -428,7 +428,7 @@ Errors are published to the `/ERR` topic as JSON:
 | Code | Produced by | Cause |
 |---|---|---|
 | `SENSOR_NOT_FOUND` | GET, FLOW, EVENT, POST | Sensor name not registered on this device; POST without `sensor` or with the device name |
-| `INVALID_PARAMS` | FLOW, EVENT, STOP | Missing or out-of-range `time` fields; STOP without `sensor` |
+| `INVALID_PARAMS` | FLOW, EVENT, STOP | `time` fields that are not whole seconds or are out of range; STOP without `sensor` |
 | `UNKNOWN_METHOD` | any | Unrecognised `method` value |
 | `STOP_NOT_FOUND` | STOP | Target task is not currently running |
 | `SENSOR_READ_ERROR` | GET, FLOW, EVENT, POST | Exception raised by the sensor/actuator function |
@@ -444,7 +444,8 @@ The `message` field is optional and carries implementation-specific detail. Cons
 | `sensor` field, if present, must match a registered sensor or the device name | GET, FLOW, EVENT | `SENSOR_NOT_FOUND` |
 | `sensor` field is required and must match a registered actuator or sensor | POST | `SENSOR_NOT_FOUND` |
 | `time.collect` must be a positive integer | FLOW, EVENT | `INVALID_PARAMS` |
-| `time.publish` must be ≥ `time.collect` | FLOW, EVENT (windowed) | `INVALID_PARAMS` |
+| `time.publish` must be an integer ≥ `time.collect`; in EVENT, also `0` | FLOW, EVENT | `INVALID_PARAMS` |
+| `time.collect` and `time.publish` must be within the [maximum period](#time-values) of the implementation, if it has one | FLOW, EVENT | `INVALID_PARAMS` |
 | `sensor` field is required | STOP | `INVALID_PARAMS` |
 | `method` must be one of GET, FLOW, EVENT, POST, STOP | any | `UNKNOWN_METHOD` |
 
@@ -453,6 +454,14 @@ The `message` field is optional and carries implementation-specific detail. Cons
 ## Concurrency and task identity
 
 Each (method, device, sensor) triple identifies one task. Sending a new FLOW or EVENT request for the same triple replaces the existing task — the old one is stopped and the new one starts immediately.
+
+---
+
+## Time values
+
+`time.collect` and `time.publish` are JSON numbers with an integer value, in seconds. `5.0` is the integer 5. An implementation must refuse any other value with `INVALID_PARAMS`, and must not truncate or convert it: a fraction (`1.9`), a string (`"5"`), a boolean, `null`.
+
+The maximum period belongs to each implementation: the clock of a microcontroller may wrap around after a few days. An implementation must document its maximum, or that it has none, and refuse a longer period with `INVALID_PARAMS`. A refused request does not change a task that is already running, and a refused item of [`defaultFlows`](#default-flows) does not prevent the others from starting.
 
 ---
 
